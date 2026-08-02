@@ -1,3 +1,4 @@
+name: homesense-api
 services:
   homesense-api:
     build:
