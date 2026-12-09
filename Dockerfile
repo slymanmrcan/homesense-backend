@@ -1,11 +1,8 @@
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 8080
 
-# root olmayan kullanıcı oluştur
-RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
-
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["HomeSense.Api.csproj", "./"]
 RUN dotnet restore "HomeSense.Api.csproj"
@@ -16,8 +13,7 @@ FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 
-# sahipliği appuser'a ver, sonra geç
-RUN chown -R appuser:appgroup /app
-USER appuser
+RUN chown -R app:app /app
+USER $APP_UID
 
 ENTRYPOINT ["dotnet", "HomeSense.Api.dll"]
